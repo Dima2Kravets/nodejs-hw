@@ -7,8 +7,6 @@ import 'dotenv/config';
 const app = express();
 const PORT = process.env.PORT ?? 3000;
 
-let users = [];
-
 // Middleware для парсингу JSON
 app.use(express.json());
 app.use(cors());
@@ -36,29 +34,18 @@ app.use((req, res, next) => {
 });
 
 // Кореневий маршрут
-app.get('/', (req, res) => {
-  res.status(200).json({ message: 'Hello, World!' });
+app.get('/notes', (req, res) => {
+  res.status(200).json({ message: 'Retrieved all notes' });
 });
 
-app.get('/users', (req, res) => {
-  res.status(200).json(users);
-});
-
-app.post('/users', (req, res) => {
-  const newUser = req.body;
-
-  if (!newUser.name) {
-    return res.status(400).json({ message: 'Name is required' });
-  }
-
-  users.push(newUser); // додаємо у пам’ять
-  res.status(201).json({ message: 'User created', user: newUser });
+app.get('/notes/:noteId', (req, res) => {
+  res.status(200).json({ message: 'Retrieved note with ID: id_param' });
 });
 
 // Маршрут для тестування middleware помилки
 app.get('/test-error', (req, res) => {
   // Штучна помилка для прикладу
-  throw new Error('Something went wrong');
+  throw new Error('Simulated server error');
 });
 
 // Middleware 404 (після всіх маршрутів)
