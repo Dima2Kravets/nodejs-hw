@@ -3,11 +3,40 @@ import createHttpError from 'http-errors';
 
 // Отримати список усіх нотатків
 export const getAllNotes = async (req, res) => {
-  const notes = await Note.find();
-  res.status(200).json(notes);
+  const { page = 1, perPage = 10, tag, search } = req.query;
+  const skip = (page - 1) * perPage;
+
+  const notesQuery = Note.find();
+
+  // Текстовий пошук по title та content (працює лише якщо створено текстовий індекс)
+  if (search) {
+    notesQuery.where({
+      $text: { $search: search },
+    });
+  }
+
+  // Будуємо фільтр
+  if (tag) {
+    notesQuery.where('tag').equals(tag);
+  }
+  const [totalItems, notes] = await Promise.all([
+    notesQuery.clone().countDocuments(),
+    notesQuery.skip(skip).limit(perPage),
+  ]);
+
+  const totalPages = Math.ceil(totalItems / perPage);
+
+  res.status(200).json({
+    page,
+    perPage,
+    totalItems,
+    totalPages,
+    notes,
+  });
 };
 
 // Отримати одногу нотатку за id
+
 export const getNoteById = async (req, res, next) => {
   const { noteId } = req.params;
   const note = await Note.findById(noteId);
