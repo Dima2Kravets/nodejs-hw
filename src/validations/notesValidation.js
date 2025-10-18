@@ -10,9 +10,9 @@ const objectIdValidator = (value, helpers) => {
 };
 
 // Схема для перевірки параметра noteId
-export const noteIdParamSchema = {
+export const noteIdSchema = {
   [Segments.PARAMS]: Joi.object({
-    notetId: Joi.string().custom(objectIdValidator).required(),
+    noteId: Joi.string().custom(objectIdValidator).required(),
   }),
 };
 
